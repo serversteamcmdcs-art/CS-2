@@ -1,0 +1,716 @@
+{
+  "grenades": {
+    "grenade_frag": {
+      "base_model": "fragmentation grenade",
+      "creator": "3DModelsCC0",
+      "license": "CC0-1.0",
+      "model": "res://content/models/weapons/grenade_frag.gltf",
+      "size_m": [
+        0.0544,
+        0.0635,
+        0.1018
+      ],
+      "source_page": "https://3dmodelscc0.itch.io/free-cc0-guns-explosives-pack",
+      "triangles": 3642
+    },
+    "grenade_smoke": {
+      "base_model": "smoke grenade",
+      "creator": "3DModelsCC0",
+      "license": "CC0-1.0",
+      "model": "res://content/models/weapons/grenade_smoke.gltf",
+      "size_m": [
+        0.0653,
+        0.0749,
+        0.1513
+      ],
+      "source_page": "https://3dmodelscc0.itch.io/free-cc0-guns-explosives-pack",
+      "triangles": 2810
+    }
+  },
+  "weapons": {
+    "ar_a4": {
+      "action": "closed",
+      "base_model": "M4A1 carbine",
+      "creator": "3DModelsCC0",
+      "display_name": "A4 Carbine",
+      "grip_pose": "pistol",
+      "length_m": 0.8588,
+      "license": "CC0-1.0",
+      "model": "res://content/models/weapons/ar_a4.gltf",
+      "nodes": [
+        "Body",
+        "Bolt",
+        "Magazine",
+        "RearSight",
+        "LOD"
+      ],
+      "sockets": {
+        "butt": {
+          "position": [
+            0.0,
+            0.02034,
+            0.42942
+          ]
+        },
+        "ejection": {
+          "position": [
+            0.02364,
+            0.04943,
+            0.06344
+          ]
+        },
+        "grip": {
+          "angle_deg": 17.42,
+          "position": [
+            -0.00091,
+            -0.04706,
+            0.17844
+          ],
+          "trigger": [
+            -0.00091,
+            -0.00206,
+            0.13239
+          ]
+        },
+        "magwell": {
+          "length": 0.1844,
+          "position": [
+            -0.00091,
+            0.0512,
+            0.06198
+          ]
+        },
+        "muzzle": {
+          "position": [
+            -0.00101,
+            0.066,
+            -0.42942
+          ]
+        },
+        "optic_rail": {
+          "position": [
+            0.0,
+            0.09636,
+            0.10239
+          ]
+        },
+        "sight": {
+          "front": [
+            0.0,
+            0.12172,
+            -0.23058
+          ],
+          "position": [
+            0.0,
+            0.12496,
+            0.17342
+          ],
+          "rear_top": 0.1275,
+          "relief": 0.14
+        },
+        "support": {
+          "position": [
+            0.0,
+            0.06544,
+            -0.11261
+          ],
+          "radius": 0.0309
+        }
+      },
+      "source_page": "https://3dmodelscc0.itch.io/free-cc0-guns-explosives-pack",
+      "support_pose": "handguard",
+      "triangles": {
+        "lod": 4399,
+        "view": 9236
+      },
+      "variant": ""
+    },
+    "ar_k47": {
+      "action": "reciprocating",
+      "base_model": "AK-47 rifle",
+      "creator": "3DModelsCC0",
+      "display_name": "K47 Rifle",
+      "grip_pose": "pistol",
+      "length_m": 0.8765,
+      "license": "CC0-1.0",
+      "model": "res://content/models/weapons/ar_k47.gltf",
+      "nodes": [
+        "Body",
+        "Bolt",
+        "Magazine",
+        "LOD"
+      ],
+      "sockets": {
+        "butt": {
+          "position": [
+            0.0,
+            0.0335,
+            0.43826
+          ]
+        },
+        "ejection": {
+          "position": [
+            0.01997,
+            0.08999,
+            0.01237
+          ]
+        },
+        "grip": {
+          "angle_deg": 20.0,
+          "position": [
+            0.0,
+            -0.01514,
+            0.17907
+          ],
+          "trigger": [
+            -0.00463,
+            0.02986,
+            0.11907
+          ]
+        },
+        "magwell": {
+          "length": 0.1841,
+          "position": [
+            -0.00463,
+            0.05502,
+            0.02359
+          ]
+        },
+        "muzzle": {
+          "position": [
+            -0.00463,
+            0.07144,
+            -0.43826
+          ]
+        },
+        "optic_rail": {
+          "position": [
+            0.0,
+            0.08338,
+            0.08907
+          ]
+        },
+        "sight": {
+          "front": [
+            0.0,
+            0.12859,
+            -0.40574
+          ],
+          "position": [
+            0.0,
+            0.12859,
+            -0.03774
+          ],
+          "rear_top": 0.1225
+        },
+        "support": {
+          "position": [
+            0.0,
+            0.08782,
+            -0.10093
+          ],
+          "radius": 0.0306
+        }
+      },
+      "source_page": "https://3dmodelscc0.itch.io/free-cc0-guns-explosives-pack",
+      "support_pose": "handguard",
+      "triangles": {
+        "lod": 4400,
+        "view": 4801
+      },
+      "variant": ""
+    },
+    "lmg_l56": {
+      "action": "closed",
+      "base_model": "M4A1 carbine",
+      "creator": "3DModelsCC0",
+      "display_name": "L56 Support",
+      "grip_pose": "pistol",
+      "length_m": 0.9588,
+      "license": "CC0-1.0",
+      "model": "res://content/models/weapons/lmg_l56.gltf",
+      "nodes": [
+        "Body",
+        "Bolt",
+        "Magazine",
+        "RearSight",
+        "LOD"
+      ],
+      "sockets": {
+        "bipod": {
+          "position": [
+            0.0,
+            0.0202,
+            -0.19761
+          ]
+        },
+        "butt": {
+          "position": [
+            0.0,
+            0.0,
+            0.47942
+          ]
+        },
+        "ejection": {
+          "position": [
+            0.02379,
+            0.0291,
+            0.11344
+          ]
+        },
+        "grip": {
+          "angle_deg": 17.42,
+          "position": [
+            -0.00076,
+            -0.06739,
+            0.22844
+          ],
+          "trigger": [
+            -0.00076,
+            -0.02239,
+            0.18239
+          ]
+        },
+        "magwell": {
+          "length": 0.1422,
+          "position": [
+            0.0,
+            0.03086,
+            0.10682
+          ]
+        },
+        "muzzle": {
+          "position": [
+            -0.00085,
+            0.04566,
+            -0.47942
+          ]
+        },
+        "optic_rail": {
+          "position": [
+            0.0,
+            0.07602,
+            0.15239
+          ]
+        },
+        "sight": {
+          "front": [
+            0.0,
+            0.10138,
+            -0.18458
+          ],
+          "position": [
+            0.0,
+            0.10467,
+            0.22342
+          ],
+          "rear_top": 0.1072,
+          "relief": 0.14
+        },
+        "support": {
+          "position": [
+            0.0,
+            0.0451,
+            -0.06261
+          ],
+          "radius": 0.0309
+        }
+      },
+      "source_page": "https://3dmodelscc0.itch.io/free-cc0-guns-explosives-pack",
+      "support_pose": "handguard",
+      "triangles": {
+        "lod": 4399,
+        "view": 9944
+      },
+      "variant": "M4A1 heavy-barrel automatic rifle with drum magazine and bipod"
+    },
+    "pistol_p9": {
+      "action": "slide",
+      "base_model": "9 mm service pistol",
+      "creator": "Poly Haven",
+      "display_name": "P9 Duty",
+      "grip_pose": "pistol",
+      "length_m": 0.2219,
+      "license": "CC0-1.0",
+      "model": "res://content/models/weapons/pistol_p9.gltf",
+      "nodes": [
+        "Body",
+        "Bolt",
+        "Magazine",
+        "LOD"
+      ],
+      "sockets": {
+        "butt": {
+          "position": [
+            0.0,
+            0.001,
+            0.11096
+          ]
+        },
+        "ejection": {
+          "position": [
+            0.01326,
+            0.05137,
+            0.04769
+          ]
+        },
+        "grip": {
+          "angle_deg": 7.61,
+          "position": [
+            -0.00017,
+            -0.03551,
+            0.0742
+          ],
+          "trigger": [
+            -0.00035,
+            0.00949,
+            0.00957
+          ]
+        },
+        "magwell": {
+          "length": 0.1161,
+          "position": [
+            -0.00072,
+            0.05032,
+            0.06134
+          ]
+        },
+        "muzzle": {
+          "position": [
+            -0.00035,
+            0.05003,
+            -0.11096
+          ]
+        },
+        "optic_rail": {
+          "position": [
+            0.0,
+            0.05571,
+            -0.02043
+          ]
+        },
+        "sight": {
+          "front": [
+            0.0,
+            0.06403,
+            -0.10104
+          ],
+          "position": [
+            0.0,
+            0.0626,
+            0.06296
+          ],
+          "rear_top": 0.0636
+        },
+        "support": {
+          "position": [
+            -0.00017,
+            -0.03551,
+            0.0742
+          ],
+          "radius": 0.016
+        }
+      },
+      "source_page": "https://polyhaven.com/a/service_pistol",
+      "support_pose": "pistol",
+      "triangles": {
+        "lod": 4400,
+        "view": 16650
+      },
+      "variant": ""
+    },
+    "sg_p12": {
+      "action": "pump",
+      "base_model": "pump-action shotgun",
+      "creator": "3DModelsCC0",
+      "display_name": "P12 Pump",
+      "grip_pose": "stock",
+      "length_m": 1.2192,
+      "license": "CC0-1.0",
+      "model": "res://content/models/weapons/sg_p12.gltf",
+      "nodes": [
+        "Body",
+        "Bolt",
+        "Pump",
+        "LOD"
+      ],
+      "sockets": {
+        "butt": {
+          "position": [
+            0.0,
+            0.0,
+            0.60959
+          ]
+        },
+        "ejection": {
+          "position": [
+            0.01541,
+            0.09539,
+            0.05438
+          ]
+        },
+        "grip": {
+          "angle_deg": 61.04,
+          "position": [
+            0.0,
+            0.0565,
+            0.25945
+          ],
+          "trigger": [
+            0.0,
+            0.02024,
+            0.18445
+          ]
+        },
+        "magwell": {
+          "length": 0.0,
+          "position": [
+            0.0,
+            0.04024,
+            0.15445
+          ]
+        },
+        "muzzle": {
+          "position": [
+            0.0,
+            0.09826,
+            -0.60959
+          ]
+        },
+        "optic_rail": {
+          "position": [
+            0.0,
+            0.10224,
+            0.12445
+          ]
+        },
+        "sight": {
+          "front": [
+            0.0,
+            0.11944,
+            -0.58241
+          ],
+          "position": [
+            0.0,
+            0.11944,
+            -0.01041
+          ],
+          "rear_top": 0.1157
+        },
+        "support": {
+          "position": [
+            0.0,
+            0.0574,
+            -0.26051
+          ],
+          "radius": 0.0281
+        }
+      },
+      "source_page": "https://3dmodelscc0.itch.io/free-cc0-guns-explosives-pack",
+      "support_pose": "pump",
+      "triangles": {
+        "lod": 1740,
+        "view": 1740
+      },
+      "variant": ""
+    },
+    "smg_mp9": {
+      "action": "closed",
+      "base_model": "M3 submachine gun",
+      "creator": "3DModelsCC0",
+      "display_name": "M3 Grease Gun",
+      "grip_pose": "pistol",
+      "length_m": 0.6271,
+      "license": "CC0-1.0",
+      "model": "res://content/models/weapons/smg_mp9.gltf",
+      "nodes": [
+        "Body",
+        "Bolt",
+        "Magazine",
+        "LOD"
+      ],
+      "sockets": {
+        "butt": {
+          "position": [
+            0.0,
+            0.06091,
+            0.31353
+          ]
+        },
+        "ejection": {
+          "position": [
+            0.00291,
+            0.15323,
+            -0.02442
+          ]
+        },
+        "grip": {
+          "angle_deg": 20.0,
+          "position": [
+            0.0,
+            -0.00891,
+            0.20006
+          ],
+          "trigger": [
+            0.00101,
+            0.03609,
+            0.14006
+          ]
+        },
+        "magwell": {
+          "length": 0.281,
+          "position": [
+            0.00101,
+            0.11394,
+            -0.06483
+          ]
+        },
+        "muzzle": {
+          "position": [
+            0.00101,
+            0.11268,
+            -0.31353
+          ]
+        },
+        "optic_rail": {
+          "position": [
+            0.0,
+            0.0934,
+            0.07006
+          ]
+        },
+        "sight": {
+          "front": [
+            0.0,
+            0.14697,
+            -0.09447
+          ],
+          "position": [
+            0.0,
+            0.15346,
+            0.20153
+          ],
+          "rear_top": 0.156,
+          "relief": 0.14
+        },
+        "support": {
+          "position": [
+            0.00101,
+            0.04394,
+            -0.06484
+          ],
+          "radius": 0.0215
+        }
+      },
+      "source_page": "https://3dmodelscc0.itch.io/free-cc0-guns-explosives-pack",
+      "support_pose": "magwell",
+      "triangles": {
+        "lod": 4400,
+        "view": 7721
+      },
+      "variant": ""
+    },
+    "sniper_s90": {
+      "action": "bolt",
+      "base_model": "7.62 mm bolt-action rifle",
+      "creator": "Poly Haven",
+      "display_name": "S90 Precision",
+      "grip_pose": "stock",
+      "length_m": 1.231,
+      "license": "CC0-1.0",
+      "model": "res://content/models/weapons/sniper_s90.gltf",
+      "nodes": [
+        "Body",
+        "Bolt",
+        "Scope",
+        "LOD"
+      ],
+      "sockets": {
+        "butt": {
+          "position": [
+            0.0,
+            0.0,
+            0.61549
+          ]
+        },
+        "ejection": {
+          "position": [
+            0.03329,
+            0.05125,
+            0.21096
+          ]
+        },
+        "grip": {
+          "angle_deg": 70.04,
+          "position": [
+            0.0,
+            0.00269,
+            0.3455
+          ],
+          "trigger": [
+            -0.00691,
+            -0.00782,
+            0.2705
+          ]
+        },
+        "magwell": {
+          "length": 0.0,
+          "position": [
+            0.0,
+            0.01218,
+            0.2405
+          ]
+        },
+        "muzzle": {
+          "position": [
+            -0.00693,
+            0.05746,
+            -0.61549
+          ]
+        },
+        "optic_rail": {
+          "position": [
+            0.0,
+            0.06734,
+            0.2505
+          ]
+        },
+        "scope_eye": {
+          "position": [
+            -0.00741,
+            0.09249,
+            0.24131
+          ]
+        },
+        "sight": {
+          "front": [
+            0.0,
+            0.05876,
+            -0.55651
+          ],
+          "position": [
+            0.0,
+            0.07176,
+            0.13949
+          ],
+          "rear_top": 0.0743
+        },
+        "support": {
+          "position": [
+            0.0,
+            0.06607,
+            0.0205
+          ],
+          "radius": 0.0143
+        }
+      },
+      "source_page": "https://polyhaven.com/a/bolt_action_rifle_7_62",
+      "support_pose": "handguard",
+      "triangles": {
+        "lod": 4400,
+        "view": 19365
+      },
+      "variant": ""
+    }
+  }
+}
