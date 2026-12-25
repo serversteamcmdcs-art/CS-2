@@ -437,7 +437,7 @@ setInterval(() => {
 }, 4);
 await app.listen({
   port: Number(process.env.PORT || 3000),
-  host: process.env.HOST || "127.0.0.1",
+  host: process.env.HOST || process.env.HOSTNAME || "0.0.0.0",
 });
 console.log("FRONTIER  http://localhost:" + (process.env.PORT || 3000));
 const copy = () => backup().catch((e) => audit("backup " + e.message));
