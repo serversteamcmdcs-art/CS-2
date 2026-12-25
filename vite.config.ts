@@ -6,7 +6,7 @@ export default defineConfig({
   build: {
     outDir: resolve("dist/web"),
     emptyOutDir: true,
-    target: "es2022",
+    target: "es2020",
     chunkSizeWarningLimit: 850,
   },
 });

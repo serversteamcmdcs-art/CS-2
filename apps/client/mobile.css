@@ -1,0 +1,646 @@
+:root {
+  --top: 0px;
+  --visible: 100vh;
+  --sl: env(safe-area-inset-left, 0px);
+  --sr: env(safe-area-inset-right, 0px);
+  --st: env(safe-area-inset-top, 0px);
+  --sb: env(safe-area-inset-bottom, 0px);
+}
+button {
+  touch-action: manipulation;
+}
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+progress {
+  display: block;
+  width: 100%;
+  height: 4px;
+  accent-color: var(--gold);
+  border: 0;
+}
+.toast {
+  pointer-events: none;
+  max-width: 92vw;
+  z-index: 45;
+}
+.basic .shop canvas,
+.basic .rotate,
+.touch .shop canvas,
+.touch .rotate {
+  display: none;
+}
+.touch body {
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.touch #world {
+  touch-action: none;
+}
+.touch .hud {
+  font-size: 12px;
+}
+.touch .radar {
+  top: calc(10px + var(--st));
+  left: calc(12px + var(--sl));
+  width: clamp(72px, 21vmin, 128px);
+}
+.touch .radar b {
+  display: none;
+}
+.touch .score {
+  top: calc(10px + var(--st));
+  font-size: 17px;
+  gap: 14px;
+  padding: 7px 13px;
+  border-bottom: 2px solid #ffb34299;
+}
+.touch .mission {
+  top: calc(47px + var(--st));
+  max-width: 49%;
+  text-align: center;
+  font-size: 11px;
+}
+.touch .meta {
+  left: calc(var(--sl) + 13px);
+  top: calc(var(--st) + clamp(72px, 21vmin, 128px) + 12px);
+  font-size: 9px;
+  right: auto;
+  letter-spacing: 0;
+}
+.touch .feed {
+  top: calc(var(--st) + 57px);
+  right: calc(var(--sr) + 12px);
+  font-size: 10px;
+  max-width: 29%;
+  text-align: right;
+}
+.touch .feed div,
+.touch .chat div {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.touch .feed div:nth-last-child(n + 3),
+.touch .chat div:nth-last-child(n + 3),
+.touch .belt,
+.touch .money:empty,
+.touch .health small {
+  display: none;
+}
+.touch .health,
+.touch .ammo {
+  bottom: calc(var(--sb) + 9px);
+  font-size: 18px;
+  padding: 5px 9px;
+}
+.touch .health {
+  left: calc(var(--sl) + 12px);
+}
+.touch .health svg {
+  width: 16px;
+  height: 16px;
+}
+.touch .ammo {
+  right: calc(var(--sr) + 12px);
+  font-size: 21px;
+}
+.touch .money {
+  bottom: auto;
+  top: calc(var(--st) + 58px);
+  right: calc(var(--sr) + 195px);
+  left: auto;
+  padding: 3px;
+}
+.touch .chat {
+  bottom: auto;
+  top: calc(var(--st) + clamp(72px, 21vmin, 128px) + 28px);
+  left: calc(var(--sl) + 12px);
+  font-size: 10px;
+  max-width: 32%;
+}
+.touch .prompt {
+  bottom: calc(var(--sb) + 63px);
+  white-space: nowrap;
+  text-align: center;
+  max-width: 50%;
+  white-space: normal;
+}
+.touch .message {
+  position: fixed;
+  top: calc(var(--top) + var(--visible) - 65px);
+  bottom: auto;
+  display: flex;
+  width: min(470px, 94vw);
+  gap: 5px;
+  align-items: center;
+}
+.touch .message input {
+  min-width: 0;
+  font-size: 16px;
+}
+.touch .message button {
+  padding: 10px;
+}
+.touch .table {
+  pointer-events: auto;
+  font-size: 12px;
+  width: min(94vw, 620px);
+  max-height: calc(var(--visible) - 26px);
+  z-index: 6;
+}
+.touch .table td,
+.touch .table th {
+  padding: 7px 4px;
+  overflow-wrap: anywhere;
+}
+.touch .table h2 {
+  font-size: 21px;
+  padding-right: 88px;
+}
+.exit-score {
+  position: absolute;
+  right: 9px;
+  top: 5px;
+  min-height: 36px;
+}
+.touch .overlay {
+  top: var(--top);
+  height: var(--visible);
+  z-index: 7;
+}
+.touch .dialog {
+  width: min(94vw, 470px);
+  padding: 16px;
+  max-height: calc(var(--visible) - var(--st) - var(--sb) - 15px);
+  overscroll-behavior: contain;
+}
+.touch .buy {
+  width: min(93vw, 780px);
+}
+.touch .shop {
+  gap: 16px;
+}
+.touch .buy > .row {
+  position: sticky;
+  top: -16px;
+  background: #10181f;
+  padding: 8px 0;
+  margin: 0;
+  z-index: 2;
+}
+.touch .shop button {
+  min-height: 44px;
+}
+.touch .buy h2 {
+  font-size: 20px;
+}
+.touch .shop h2 {
+  font-size: 26px;
+  margin-top: 8px;
+}
+.touch .shop section {
+  align-self: start;
+  position: sticky;
+  top: 55px;
+}
+.touch .buy h3 {
+  margin: 0;
+}
+.touch .dialog .primary {
+  position: sticky;
+  bottom: -16px;
+  z-index: 2;
+}
+.touch .toast {
+  top: calc(var(--st) + 12%);
+  bottom: auto;
+  font-size: 12px;
+  padding: 9px 13px;
+}
+.touchpad {
+  position: fixed;
+  inset: calc(8px + var(--st)) calc(12px + var(--sr)) calc(8px + var(--sb))
+    calc(12px + var(--sl));
+  z-index: 4;
+  touch-action: none;
+  pointer-events: none;
+  --unit: clamp(44px, 12vmin, 68px);
+  --step: calc(var(--unit) + 9px);
+}
+.touchpad * {
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.touchpad > *,
+.touchpad button {
+  pointer-events: auto;
+}
+.touchpad button,
+.stick {
+  position: absolute;
+  min-height: 0;
+  width: var(--unit);
+  height: var(--unit);
+  padding: 0;
+  border-radius: 50%;
+  background: #0b152186;
+  color: #fff;
+  border: 1px solid #e6eef978;
+  box-shadow:
+    0 2px 6px #0002,
+    inset 0 0 0 3px #ffffff08;
+}
+.touchpad button svg {
+  width: 51%;
+  height: 51%;
+  filter: drop-shadow(0 1px 2px #142130);
+}
+.touchpad .sight-zone {
+  position: absolute;
+  inset: -9px -12px;
+  background: none;
+}
+.touchpad .stick {
+  display: grid;
+  place-items: center;
+  left: 4%;
+  bottom: calc(var(--unit) * 1.12);
+  width: calc(var(--unit) * 2.65);
+  height: calc(var(--unit) * 2.65);
+  background: radial-gradient(circle, #04142155, #0c172d55 62%, #deeafb26 63%);
+  border: 1.5px solid #e7f2ff99;
+}
+.stick span {
+  height: 42%;
+  width: 42%;
+  border-radius: 50%;
+  background: #dce7ef90;
+  box-shadow: 0 2px 7px #0004;
+  border: 2px solid #fff9;
+  pointer-events: none;
+}
+.stick.pressed span {
+  background: #ffbb50bb;
+  border-color: #ffe8b6;
+}
+.touch-tools,
+.slots {
+  position: absolute;
+  display: flex;
+  gap: 5px;
+}
+.touch-tools {
+  right: 0;
+  top: 0;
+  flex-direction: row-reverse;
+}
+.touch-tools button,
+.slots button {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  border-color: #dbeafa33;
+}
+.touch-tools button svg {
+  width: 20px;
+  height: 20px;
+}
+.slots {
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 4px;
+  max-width: calc(100% - 222px);
+}
+.slots button {
+  border-radius: 5px;
+  white-space: nowrap;
+  width: auto;
+  min-width: 46px;
+  padding: 0 9px;
+  height: 40px;
+  font-size: 11px;
+  flex-shrink: 1;
+}
+.slots button.selected {
+  border-bottom: 3px solid var(--gold);
+  color: var(--gold);
+  background: #101820e0;
+}
+.touchpad .fire-pad {
+  bottom: calc(var(--step) * 1.75);
+  right: calc(var(--unit) * 0.88);
+  width: calc(var(--unit) * 1.57);
+  height: calc(var(--unit) * 1.57);
+  background: #41230880;
+  border: 2px solid var(--gold);
+  box-shadow: inset 0 0 0 5px #ffbd5533;
+}
+.zoom-pad {
+  right: calc(var(--step) * 2.42);
+  bottom: calc(var(--step) * 2.32);
+}
+.jump-pad {
+  bottom: calc(var(--step) * 1.27);
+  right: 0;
+}
+.duck-pad {
+  bottom: calc(var(--step) * 0.88);
+  right: var(--step);
+}
+.reload-pad {
+  bottom: calc(var(--step) * 1.13);
+  right: calc(var(--step) * 2.09);
+}
+.use-pad {
+  bottom: calc(var(--step) * 2.75);
+  right: 0;
+}
+.touchpad button.pressed,
+.touchpad button[aria-pressed="true"],
+.touchpad button:active {
+  color: #ffdc91;
+  background: #875319ce;
+  border-color: #ffce85;
+}
+@media (max-width: 760px), (max-height: 520px) {
+  header {
+    height: calc(49px + var(--st));
+    padding: var(--st) calc(12px + var(--sr)) 0 calc(12px + var(--sl));
+    gap: 10px;
+  }
+  .brand {
+    font-size: 17px;
+  }
+  .user span,
+  .user > svg,
+  .user strong + span,
+  .right .user > svg {
+    display: none;
+  }
+  .user strong {
+    width: 30px;
+    height: 30px;
+  }
+  .right,
+  .right button {
+    gap: 0;
+    padding: 0;
+  }
+  .right button {
+    min-width: 40px;
+  }
+  nav {
+    flex: 1;
+    justify-content: center;
+  }
+  nav button {
+    font-size: 10px;
+    padding: 0 8px;
+    letter-spacing: 0.025em;
+  }
+  footer {
+    display: none;
+  }
+  main,
+  main.sub {
+    top: calc(var(--top) + 55px + var(--st));
+    max-height: calc(var(--visible) - 65px - var(--st) - var(--sb));
+    transform: none;
+    width: min(51vw, 410px);
+    left: calc(4vw + var(--sl));
+    padding-bottom: 8px;
+  }
+  main.sub {
+    width: min(65vw, 480px);
+    padding: 14px;
+  }
+  main h1 {
+    font-size: 27px;
+    margin: 5px 0 9px;
+  }
+  main .description,
+  .rotate,
+  .kicker {
+    display: none;
+  }
+  main .modes {
+    margin-bottom: 7px;
+  }
+  main .modes button {
+    min-height: 46px;
+    font-size: 10px;
+    padding: 6px 1px;
+    gap: 3px;
+  }
+  main .map {
+    height: 61px;
+    margin-bottom: 8px;
+    gap: 7px;
+  }
+  main .map b {
+    font-size: 18px;
+  }
+  main .map em {
+    font-size: 9px;
+  }
+  .map button {
+    min-width: 38px;
+  }
+  main .launch {
+    font-size: 16px;
+    min-height: 43px;
+  }
+  main .row {
+    margin: 6px 0;
+  }
+  .match-hint {
+    margin-top: 5px;
+    font-size: 10px;
+  }
+  main input,
+  main select,
+  .dialog input,
+  .dialog select {
+    font-size: 16px;
+    padding: 6px;
+  }
+  .dialog {
+    max-width: 95vw;
+  }
+  .touch .table {
+    width: min(94vw, 620px);
+  }
+  .touch .mission {
+    font-size: 10px;
+    top: calc(52px + var(--st));
+  }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  header {
+    height: calc(96px + var(--st));
+    align-items: flex-start;
+    padding-top: calc(8px + var(--st));
+  }
+  .brand {
+    height: 39px;
+    font-size: 21px;
+  }
+  .brand svg {
+    display: block;
+    width: 32px;
+  }
+  nav {
+    position: absolute;
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    height: 43px;
+  }
+  nav button {
+    font-size: 11px;
+    padding: 0 2px;
+  }
+  main,
+  main.sub {
+    width: 92vw;
+    left: 4vw;
+    top: calc(var(--top) + var(--st) + 105px);
+    max-height: calc(var(--visible) - var(--st) - var(--sb) - 116px);
+    padding: 14px;
+    background: #0a151fdf;
+    border-top: 2px solid var(--gold);
+  }
+  main:not(.sub) {
+    top: auto;
+    bottom: calc(var(--sb) + 14px);
+  }
+  main h1 {
+    font-size: 32px;
+    margin: 0 0 12px;
+  }
+  main .map {
+    height: 84px;
+  }
+  main .modes button {
+    min-height: 64px;
+    font-size: 11px;
+  }
+  main .launch {
+    height: 52px;
+  }
+  main .description {
+    display: block;
+    font-size: 12px;
+    min-height: 0;
+    margin: 6px 0 14px;
+  }
+  .touch .table td,
+  .touch .table th {
+    font-size: 10px;
+    padding: 8px 2px;
+  }
+  .touch .shop {
+    grid-template-columns: 1fr;
+  }
+  .touch .shop section {
+    position: static;
+  }
+  .touch .buy h3,
+  .touch .shop small {
+    display: none;
+  }
+  .touch-tools {
+    top: 44px;
+    gap: 3px;
+  }
+  .touch-tools button {
+    width: 39px;
+    height: 39px;
+  }
+  .touch .score {
+    left: calc(100% - var(--sr) - 12px);
+    transform: translateX(-100%);
+    white-space: nowrap;
+  }
+  .touch .mission {
+    top: calc(114px + var(--st));
+    max-width: 90%;
+  }
+  .touch .feed {
+    top: calc(155px + var(--st));
+    max-width: 65%;
+  }
+  .touch .chat {
+    top: calc(217px + var(--st));
+    max-width: 78%;
+  }
+  .touch .money {
+    top: calc(96px + var(--st));
+    right: 12px;
+  }
+  .touch .prompt {
+    bottom: calc(42% + 15px);
+    max-width: 90%;
+  }
+  .touchpad .stick {
+    left: 1%;
+    bottom: 109px;
+  }
+  .touchpad .slots {
+    bottom: 43px;
+    max-width: 100%;
+    gap: 3px;
+  }
+  .touchpad .slots button {
+    padding: 0 6px;
+  }
+  .touchpad .fire-pad {
+    bottom: calc(var(--step) * 3.15);
+    right: calc(var(--unit) * 0.68);
+  }
+  .touchpad .zoom-pad {
+    bottom: calc(var(--step) * 4.3);
+    right: calc(var(--unit) * 2.32);
+  }
+  .touchpad .use-pad {
+    bottom: calc(var(--step) * 4.84);
+  }
+  .touchpad .jump-pad {
+    bottom: calc(var(--step) * 2.15);
+  }
+  .touchpad .duck-pad {
+    bottom: calc(var(--step) * 1.82);
+  }
+  .touchpad .reload-pad {
+    bottom: calc(var(--step) * 2.23);
+  }
+}
+@media (max-height: 360px) and (orientation: landscape) {
+  .touch-tools {
+    gap: 2px;
+  }
+  .touch-tools button {
+    width: 36px;
+    height: 36px;
+  }
+  .touch .chat,
+  .touch .feed,
+  .match-hint {
+    display: none;
+  }
+  main h1 {
+    display: none;
+  }
+  .slots button {
+    padding: 0 4px;
+    min-width: 39px;
+    font-size: 10px;
+  }
+}

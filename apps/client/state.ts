@@ -1,3 +1,4 @@
+import { inputMode, touchMode, read, save } from "./platform";
 import { decodeSnapshot } from "../../packages/protocol/snapshot";
 import { create } from "zustand";
 import { pack, unpack } from "msgpackr";
@@ -16,6 +17,7 @@ export const defaults = {
   aa: false,
   far: 65,
   fps: 90,
+  touchSens: 1,
   sens: 1,
   fov: 78,
   color: "#8bff91",
@@ -53,6 +55,7 @@ function settings(src: Partial<Settings>, base: Settings = defaults): Settings {
     ["far", 45, 160],
     ["target", 30, 144],
     ["motion", 0, 1],
+    ["touchSens", 0.3, 2.5],
   ] as const) {
     cfg[k] = Number.isFinite(cfg[k])
       ? Math.min(max, Math.max(min, cfg[k]))
@@ -62,13 +65,18 @@ function settings(src: Partial<Settings>, base: Settings = defaults): Settings {
 }
 function localSettings() {
   try {
-    return settings(JSON.parse(localStorage.settings || "{}"));
+    return settings(JSON.parse(read("settings") || "{}"));
   } catch {
     return { ...defaults };
   }
 }
 export const use = create(() => ({
-  token: localStorage.token || "",
+  token: read("token"),
+  inputMode,
+  touch: touchMode(inputMode),
+  loadProgress: 0,
+  assetError: false,
+  software: false,
   me: null as any,
   connected: false,
   id: 0,
@@ -207,6 +215,10 @@ export async function talk(on: boolean) {
   pressed = on;
   try {
     if (on && !stream) {
+      if (!navigator.mediaDevices?.getUserMedia || !audio.ctx) {
+        toast("Для микрофона нужны разрешение и HTTPS");
+        return;
+      }
       const mic = await navigator.mediaDevices.getUserMedia({ audio: true });
       if (!get().s || stream) {
         mic.getTracks().forEach((t) => t.stop());
@@ -224,6 +236,7 @@ export async function talk(on: boolean) {
       me = s?.players.find((p) => p.id === id);
     for (const other of s?.players || [])
       if (!other.bot && other.id !== id && other.team === me?.team) {
+        if (typeof RTCPeerConnection === "undefined") continue;
         const p = await peer(other.id);
         if (!p.getSenders().some((x) => x.track))
           p.addTrack(stream.getTracks()[0], stream);
@@ -277,7 +290,7 @@ export const hooks = {
 };
 export async function login(op = "guest", name = "", pass = "") {
   const r = await api(op, { name, pass });
-  localStorage.token = r.token;
+  save("token", r.token);
   set({ token: r.token });
   await connect();
 }
@@ -288,7 +301,7 @@ export async function connect() {
     const me = await api("me");
     set({ me, cfg: settings(me.settings, get().cfg) });
   } catch {
-    localStorage.removeItem("token");
+    save("token", "");
     set({ token: "" });
     if (token) return login();
     return;

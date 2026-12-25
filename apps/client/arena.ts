@@ -1,23 +1,70 @@
 import * as T from "three";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
 import { arenas } from "../../packages/game-config/maps";
-import { asset, fit, propAsset } from "./models";
+import { mountModel, fit, propAsset } from "./models";
 import { outdoorLight, facade, streetLines, horizon } from "./streets";
 const tex = new T.TextureLoader(),
   cache = new Map<string, T.Texture>();
+const pending = new Map<string, Promise<T.Texture>>();
+let sky: T.DataTexture | undefined;
+let hdr: Promise<T.DataTexture> | undefined;
 function texture(name: string, lite = false) {
   const key = name + lite;
   let t = cache.get(key);
-  if (!t) {
-    t = tex.load((lite ? "/lite/" : "/textures/") + name + ".jpg");
-    if (name.endsWith("diff")) t.colorSpace = T.SRGBColorSpace;
+  if (t) return t;
+  const url = (lite ? "/lite/" : "/textures/") + name + ".jpg";
+  let ok!: (t: T.Texture) => void, fail!: (e: unknown) => void;
+  const ready = new Promise<T.Texture>((r, j) => {
+    ok = r;
+    fail = j;
+  });
+  pending.set(key, ready);
+  t = tex.load(url, ok, undefined, fail);
+  if (name.endsWith("diff") || name === "sky") t.colorSpace = T.SRGBColorSpace;
+  if (name === "sky") t.mapping = T.EquirectangularReflectionMapping;
+  else {
     t.wrapS = t.wrapT = T.RepeatWrapping;
     t.anisotropy = lite ? 2 : 4;
-    cache.set(key, t);
   }
+  cache.set(key, t);
+  ready.catch(() => {
+    if (cache.get(key) === t) {
+      cache.delete(key);
+      pending.delete(key);
+    }
+  });
   return t;
 }
-let sky: T.DataTexture | undefined;
+function environment() {
+  return (hdr ??= new HDRLoader()
+    .loadAsync("/textures/kloofendal_48d_partly_cloudy_puresky.hdr")
+    .then((t) => (sky = t))
+    .catch((e) => {
+      hdr = undefined;
+      throw e;
+    }));
+}
+export function textureQueue(q: number) {
+  const names = [
+    "sand",
+    "road",
+    "paving",
+    "brick",
+    "stucco",
+    "wall",
+    "metal",
+  ].flatMap((kind) =>
+    (q < 2 ? ["diff"] : ["diff", "nor", "rough"]).map((k) => kind + "_" + k),
+  );
+  if (q < 3) names.push("sky");
+  const tasks: (() => Promise<T.Texture>)[] = names.map((name) => () => {
+    const small = q < 2 && name !== "sky";
+    texture(name, small);
+    return pending.get(name + small)!;
+  });
+  if (q >= 3) tasks.push(environment);
+  return tasks;
+}
 export function lighting(scene: T.Scene, quality: number, menu = false) {
   const sun = new T.DirectionalLight(
     menu ? 0xffdec5 : 0xfff0d7,
@@ -49,21 +96,16 @@ export function lighting(scene: T.Scene, quality: number, menu = false) {
     if (!menu) scene.background = t;
   }
   if (menu) return sun;
-  if (quality < 3) {
-    const t = cache.get("sky") ?? tex.load("/textures/sky.jpg");
-    cache.set("sky", t);
-    t.mapping = T.EquirectangularReflectionMapping;
-    t.colorSpace = T.SRGBColorSpace;
-    scene.background = t;
-  } else if (sky) apply(sky);
+  if (quality < 3) scene.background = texture("sky");
+  else if (sky) apply(sky);
   else
-    new HDRLoader().load(
-      "/textures/kloofendal_48d_partly_cloudy_puresky.hdr",
-      (t) => {
-        if (scene.userData.disposed) t.dispose();
-        else apply((sky = t));
-      },
-    );
+    void environment()
+      .then((t) => {
+        if (!scene.userData.disposed) apply(t);
+      })
+      .catch(() => {
+        scene.background = texture("sky");
+      });
   return sun;
 }
 export function sign(
@@ -117,12 +159,14 @@ export function createMap(
   if (quality < 3 && sky) {
     sky.dispose();
     sky = undefined;
+    hdr = undefined;
   }
   if (quality < 2)
     for (const [key, t] of cache) {
-      if (key.endsWith("false")) {
+      if (key.endsWith("false") && key !== "skyfalse") {
         t.dispose();
         cache.delete(key);
+        pending.delete(key);
       }
     }
   const sun = lighting(scene, quality),
@@ -638,7 +682,7 @@ export function createMap(
       for (const visit of culls) visit();
     };
   for (const [n, instances] of props) {
-    propAsset(n, lite).then((model) => {
+    mountModel(propAsset(n, lite), (model) => {
       if (scene.userData.disposed) return;
       const normalized = fit(model.scene.clone(), 1, 1, 1);
       normalized.updateMatrixWorld(true);

@@ -12,6 +12,9 @@ import { arenas } from "../../packages/game-config/maps";
 import { guns, prices } from "../../packages/game-config/weapons";
 import { dist, type Player, type Snap } from "../../packages/shared";
 import "./ui.css";
+import "./mobile.css";
+import { Touch, Tools } from "./touch";
+import { X, Send } from "lucide-react";
 function Buy({ s, p }: { s: Snap; p: Player }) {
   const ref = useRef<HTMLCanvasElement>(null),
     [id, select] = useState("rifle");
@@ -19,7 +22,14 @@ function Buy({ s, p }: { s: Snap; p: Player }) {
     w = guns[id];
   const stage = useRef<T.Scene | null>(null);
   useEffect(() => {
+    if (get().software || get().touch) return;
+    const context = ref.current?.getContext("webgl2", {
+      alpha: true,
+      antialias: get().cfg.quality >= 2,
+    });
+    if (!context) return;
     const r = new T.WebGLRenderer({
+      context,
       canvas: ref.current!,
       antialias: get().cfg.quality >= 2,
       alpha: true,
@@ -46,6 +56,7 @@ function Buy({ s, p }: { s: Snap; p: Player }) {
     };
   }, []);
   useEffect(() => {
+    if (!stage.current) return;
     const model = weapon(id, p.skin);
     model.scale.setScalar(w.slot === 2 ? 3 : w.slot === 4 ? 3.5 : 1.55);
     stage.current?.add(model);
@@ -56,7 +67,9 @@ function Buy({ s, p }: { s: Snap; p: Player }) {
       <div className="row">
         <h2>Закупка</h2>
         <h3>{free ? "Бесплатно" : "$ " + p.cash}</h3>
-        <button onClick={lock}>Закрыть · B</button>
+        <button onClick={lock}>
+          {get().touch ? "Закрыть" : "Закрыть · B"}
+        </button>
       </div>
       <div className="shop">
         <div>
@@ -67,7 +80,10 @@ function Buy({ s, p }: { s: Snap; p: Player }) {
                 key={k}
                 className={id === k ? "on" : ""}
                 onMouseEnter={() => guns[k] && select(k)}
-                onClick={() => send({ t: "buy", key: k })}
+                onClick={() => {
+                  if (guns[k]) select(k);
+                  send({ t: "buy", key: k });
+                }}
               >
                 {guns[k]?.title || (k === "armor" ? "Броня" : "Шлем")}{" "}
                 <small>{guns[k]?.kind}</small>
@@ -162,6 +178,7 @@ function Hud({ s }: { s: Snap }) {
       feed,
       hit,
       hurt,
+      touch,
       speaking,
       fps,
     } = use(),
@@ -198,8 +215,12 @@ function Hud({ s }: { s: Snap }) {
         </div>
         <div className="mission">
           {s.phase === "buy"
-            ? "ЗАКУПКА · B  /  РАУНД " + s.round
-            : s.result || info.replace("{key}", cfg.use.replace("Key", ""))}
+            ? (touch ? "ЗАКУПКА · РАУНД " : "ЗАКУПКА · B  /  РАУНД ") + s.round
+            : s.result ||
+              info.replace(
+                "{key}",
+                touch ? "ладонь" : cfg.use.replace("Key", ""),
+              )}
         </div>
         <div className="feed">
           {feed.map((line, i) => (
@@ -216,7 +237,8 @@ function Hud({ s }: { s: Snap }) {
           <small>{p.helmet ? " + ШЛЕМ" : ""}</small>
         </div>
         <div className="money">
-          {s.mode === "rank" ? "$ " + me.cash : ""}　 B · Закупка
+          {s.mode === "rank" ? "$ " + me.cash : ""}
+          {touch ? "" : "　 B · Закупка"}
         </div>
         <div className="belt">
           {Object.entries(p.bag).map(([k, v]) => (
@@ -244,12 +266,16 @@ function Hud({ s }: { s: Snap }) {
         <div className="prompt">
           {!me.hp
             ? me.id !== p.id
-              ? "Наблюдение · " + p.name + "　ЛКМ — сменить"
+              ? "Наблюдение · " +
+                p.name +
+                (touch ? " · Огонь — сменить" : "　ЛКМ — сменить")
               : "Вы выбыли"
             : p.load
               ? "Перезарядка"
               : s.drops.some((d) => dist(p, d) < 2)
-                ? "E · Подобрать"
+                ? touch
+                  ? "Ладонь · Подобрать"
+                  : "E · Подобрать"
                 : p.action > 0
                   ? Math.round(p.action * 100) + "%"
                   : ""}
@@ -263,6 +289,14 @@ function Hud({ s }: { s: Snap }) {
         {tab && (
           <div className="dialog table">
             <h2>Матч · {s.code}</h2>
+            {touch && (
+              <button
+                className="exit-score"
+                onClick={() => set({ tab: false })}
+              >
+                Закрыть
+              </button>
+            )}
             <table>
               <thead>
                 <tr>
@@ -301,6 +335,7 @@ function Hud({ s }: { s: Snap }) {
           />
         )}
       </div>
+      {touch && !open && !chat && !tab && <Touch p={p} />}
       {chat && (
         <form
           className="message"
@@ -313,7 +348,7 @@ function Hud({ s }: { s: Snap }) {
         >
           <input
             autoFocus
-            placeholder="Сообщение · Enter"
+            placeholder={touch ? "Сообщение" : "Сообщение · Enter"}
             value={value}
             maxLength={180}
             onChange={(e) => edit(e.target.value)}
@@ -321,6 +356,16 @@ function Hud({ s }: { s: Snap }) {
               if (e.code === "Escape") lock();
             }}
           />
+          {touch && (
+            <>
+              <button aria-label="Отправить" type="submit">
+                <Send />
+              </button>
+              <button aria-label="Закрыть чат" type="button" onClick={lock}>
+                <X />
+              </button>
+            </>
+          )}
         </form>
       )}
       {open && (
@@ -347,6 +392,7 @@ function Hud({ s }: { s: Snap }) {
                     Пригласить друзей
                   </button>
                   <button onClick={() => panel("options")}>Настройки</button>
+                  {touch && <Tools close={lock} />}
                   <button onClick={leaveMatch}>Покинуть матч</button>
                 </>
               )}
@@ -379,5 +425,11 @@ document.addEventListener("click", (e) => {
     audio.play("click", get().cfg.volume * 0.35);
   }
 });
+use.subscribe((v, p) => {
+  if (v.touch !== p.touch)
+    document.documentElement.classList.toggle("touch", v.touch);
+});
+document.documentElement.classList.toggle("touch", get().touch);
+document.documentElement.classList.toggle("basic", get().software);
 createRoot(document.getElementById("root")!).render(<App />);
 void connect();

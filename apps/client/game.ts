@@ -15,6 +15,7 @@ import {
   disposeOwned,
   compactModels,
   propAsset,
+  mountModel,
   fit,
 } from "./models";
 import { createMap, lighting } from "./arena";
@@ -31,21 +32,70 @@ import {
 import { move } from "../../packages/game-engine";
 import { arenas } from "../../packages/game-config/maps";
 import { guns } from "../../packages/game-config/weapons";
-export const canvas = document.getElementById("world") as HTMLCanvasElement;
-const gl = canvas.getContext("webgl2", {
-  antialias: false,
-  alpha: true,
-  powerPreference: "high-performance",
-});
-if (!gl) {
-  document.body.innerHTML =
-    '<div style="padding:12vw;font:18px sans-serif;color:white;background:#121c26;height:100vh">FRONTIER · Нужен WebGL 2. Включите аппаратное ускорение в браузере и проверьте видеодрайвер.</div>';
-  throw Error("WebGL 2 unavailable");
+export let canvas = document.getElementById("world") as HTMLCanvasElement;
+import { Software } from "./software";
+import { preload } from "./preload";
+import { touchDevice } from "./platform";
+function graphics() {
+  try {
+    if (new URLSearchParams(location.search).get("graphics") === "basic")
+      return;
+    const gl = canvas.getContext("webgl2", {
+      antialias: false,
+      alpha: true,
+      powerPreference: touchDevice ? "default" : "high-performance",
+    });
+    if (!gl) return;
+    const renderer = new T.WebGLRenderer({
+      context: gl,
+      canvas,
+      antialias: false,
+      alpha: true,
+    });
+    renderer.autoClear = false;
+    renderer.toneMapping = T.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.13;
+    renderer.shadowMap.type = T.PCFSoftShadowMap;
+    return renderer;
+  } catch {
+    return;
+  }
 }
-const info = gl.getExtension("WEBGL_debug_renderer_info");
-const gpu = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
-const maxTexture = gl.getParameter(gl.MAX_TEXTURE_SIZE);
-const autoTier = estimate(gpu, maxTexture, navigator.hardwareConcurrency || 6);
+const renderer = graphics();
+function createBasic() {
+  let ctx = canvas.getContext("2d");
+  if (!ctx) {
+    const replacement = document.createElement("canvas");
+    replacement.id = "world";
+    canvas.replaceWith(replacement);
+    canvas = replacement;
+    ctx = canvas.getContext("2d");
+  }
+  if (!ctx) {
+    document.body.textContent =
+      "Для FRONTIER включите Canvas или WebGL 2 в настройках браузера.";
+    throw Error("No canvas");
+  }
+  return new Software(ctx);
+}
+const basic = renderer ? undefined : createBasic();
+set({ software: !!basic });
+const gl = renderer?.getContext();
+const info = gl?.getExtension("WEBGL_debug_renderer_info");
+const gpu =
+  gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
+const maxTexture = gl
+  ? Math.min(
+      gl.getParameter(gl.MAX_TEXTURE_SIZE),
+      gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),
+    )
+  : 2048;
+const autoTier = basic
+  ? 0
+  : Math.min(
+      touchDevice ? 1 : 4,
+      estimate(gpu, maxTexture, navigator.hardwareConcurrency || 6),
+    );
 function resolvePreset() {
   const cfg = get().cfg;
   if (cfg.autoQuality) set({ cfg: { ...cfg, ...preset(autoTier) } });
@@ -71,21 +121,14 @@ canvas.addEventListener("webglcontextrestored", () => {
 const fin = new Finish(),
   motion = new Motion(),
   resolution = new Resolution();
-const renderer = new T.WebGLRenderer({
-  context: gl,
-  canvas,
-  antialias: false,
-  alpha: true,
-  powerPreference: "high-performance",
+void preload();
+use.subscribe((v, p) => {
+  if (v.cfg.quality !== p.cfg.quality) void preload();
 });
-renderer.autoClear = false;
-renderer.toneMapping = T.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.13;
-renderer.shadowMap.type = T.PCFSoftShadowMap;
 const menu = new T.Scene(),
-  hero = new Operator(0, true),
   showcase = new T.Group();
-menu.add(hero.root, showcase);
+let hero: Operator | undefined;
+menu.add(showcase);
 lighting(menu, 1, true);
 const rim = new T.PointLight(0xff982d, 8, 5);
 rim.position.set(1, 1.9, -0.6);
@@ -177,6 +220,7 @@ let yaw = 0,
   lastSnap = 0;
 let prev: Snap | undefined, current: Snap | undefined;
 export function preview(id = "", skin = "Графит") {
+  if (basic) return;
   viewing = id;
   turn = id ? -Math.PI / 2 : -0.25;
   for (const x of [...showcase.children]) disposeOwned(x);
@@ -199,6 +243,44 @@ const keyboard = new KeyboardCapture(
     : undefined,
   limited,
 );
+let manualLook = false;
+const pad = { f: 0, r: 0, duck: false, jump: false, use: false };
+export function movePad(f: number, r: number) {
+  pad.f = f;
+  pad.r = r;
+}
+export function lookPad(dx: number, dy: number) {
+  const k =
+    (3.45 / Math.max(300, Math.min(innerWidth, innerHeight))) *
+    get().cfg.touchSens *
+    (1 - zoom * 0.6);
+  yaw += dx * k;
+  pitch = T.MathUtils.clamp(pitch - dy * k, -1.55, 1.55);
+}
+export function holdPad(
+  key: "fire" | "jump" | "use" | "mic" | "duck" | "aim",
+  on: boolean,
+) {
+  if (key === "fire") {
+    shoot = on;
+    if (on && pred && !pred.hp) set({ watch: get().watch + 1 });
+  } else if (key === "aim") aim = on;
+  else if (key === "mic") {
+    void talk(on);
+    return;
+  } else {
+    pad[key] = on;
+    if (on && key === "use") send({ t: "pickup" });
+  }
+  emitInput();
+}
+export function openChat() {
+  set({ chat: true, panel: "" });
+  release();
+}
+export function inspectWeapon() {
+  inspect = performance.now();
+}
 let session = false,
   ownsScreen = false,
   leaving = false,
@@ -213,7 +295,8 @@ function inControl() {
     !chat &&
     !document.hidden &&
     document.hasFocus() &&
-    document.pointerLockElement === canvas
+    !get().touch &&
+    (document.pointerLockElement === canvas || manualLook)
   );
 }
 function syncKeyboard() {
@@ -229,7 +312,7 @@ function exitMatchScreen() {
 }
 function enterMatchScreen() {
   if (!get().cfg.captureKeys) return;
-  if (!api?.lock) {
+  if (!api?.lock && !get().touch) {
     limited();
     return;
   }
@@ -241,7 +324,7 @@ function enterMatchScreen() {
     !document.fullscreenEnabled ||
     !document.documentElement.requestFullscreen
   ) {
-    limited();
+    if (!get().touch) limited();
     return;
   }
   const id = generation;
@@ -257,7 +340,7 @@ function enterMatchScreen() {
       syncKeyboard();
     })
     .catch(() => {
-      if (id === generation) limited();
+      if (id === generation && !get().touch) limited();
     });
 }
 export function startMatch() {
@@ -271,16 +354,42 @@ export function startMatch() {
 export function lock() {
   audio.start();
   set({ panel: "", chat: false });
+  if (get().touch) return;
   if (document.pointerLockElement === canvas) {
     syncKeyboard();
     return;
   }
-  canvas
-    .requestPointerLock?.()
-    ?.catch(() => toast("Нажмите на сцену для управления"));
+  manualLook = false;
+  if (!canvas.requestPointerLock) {
+    fallbackMouse();
+    return;
+  }
+  try {
+    canvas.requestPointerLock()?.catch(fallbackMouse);
+  } catch {
+    fallbackMouse();
+  }
 }
+function fallbackMouse() {
+  if (
+    !session ||
+    leaving ||
+    get().touch ||
+    get().panel ||
+    get().chat ||
+    document.pointerLockElement
+  )
+    return;
+  manualLook = true;
+  toast(
+    "Захват мыши недоступен. Ведите мышью по сцене, ЛКМ — огонь, Esc — меню.",
+  );
+}
+document.addEventListener("pointerlockerror", fallbackMouse);
 function resetInput() {
   keys.clear();
+  manualLook = false;
+  Object.assign(pad, { f: 0, r: 0, jump: false, duck: false, use: false });
   shoot = aim = drag = false;
   if (get().tab) set({ tab: false });
   void talk(false);
@@ -289,6 +398,7 @@ function resetInput() {
 function release() {
   resetInput();
   if (document.pointerLockElement === canvas) document.exitPointerLock();
+  emitInput();
 }
 function finishControls() {
   generation++;
@@ -330,7 +440,8 @@ document.addEventListener("fullscreenchange", () => {
 });
 document.addEventListener("pointerlockchange", () => {
   if (document.pointerLockElement === canvas) {
-    if (!session || leaving || get().panel || get().chat) {
+    manualLook = false;
+    if (!session || leaving || get().touch || get().panel || get().chat) {
       release();
       return;
     }
@@ -416,11 +527,12 @@ addEventListener("keyup", (e) => {
 });
 canvas.oncontextmenu = (e) => e.preventDefault();
 canvas.onmousedown = (e) => {
+  if (get().touch && get().s) return;
   if (!get().s) {
     drag = true;
     return;
   }
-  if (!document.pointerLockElement) {
+  if (!document.pointerLockElement && !manualLook) {
     lock();
     return;
   }
@@ -432,6 +544,7 @@ canvas.onmousedown = (e) => {
   if (e.button === 2) aim = true;
 };
 addEventListener("mouseup", (e) => {
+  if (get().touch && get().s) return;
   drag = false;
   if (e.button === 0) shoot = false;
   if (e.button === 2) aim = false;
@@ -439,7 +552,7 @@ addEventListener("mouseup", (e) => {
 addEventListener("mousemove", (e) => {
   if (drag && !get().s) turn += e.movementX * 0.01;
   if (
-    !document.pointerLockElement ||
+    (!document.pointerLockElement && !manualLook) ||
     Math.abs(e.movementX) > 480 ||
     Math.abs(e.movementY) > 360
   )
@@ -450,19 +563,20 @@ addEventListener("mousemove", (e) => {
 });
 function input(): Input {
   const c = get().cfg,
-    down = (code: string) => keys.has(code) && !!document.pointerLockElement;
+    down = (code: string) =>
+      keys.has(code) && (!!document.pointerLockElement || manualLook);
   return {
     seq: ++seq,
     yaw,
     pitch,
     fire: shoot,
     aim,
-    f: +down(c.forward) - +down(c.back),
-    r: +down(c.right) - +down(c.left),
+    f: get().touch ? pad.f : +down(c.forward) - +down(c.back),
+    r: get().touch ? pad.r : +down(c.right) - +down(c.left),
     walk: down(c.walk),
-    jump: down(c.jump),
-    duck: down(c.crouch),
-    use: down(c.use),
+    jump: pad.jump || down(c.jump),
+    duck: pad.duck || down(c.crouch),
+    use: pad.use || down(c.use),
   };
 }
 const effects: { o: T.Object3D; end: number; vel?: T.Vector3 }[] = [];
@@ -508,7 +622,7 @@ function events(s: Snap, list: any[], me: Player) {
       lastShot = performance.now();
       pitch = Math.min(1.55, pitch + guns[e.gun].kick * 0.47);
     }
-    if (e.gun === "knife") continue;
+    if (basic || e.gun === "knife") continue;
     const v = new T.Vector3().copy(e.start),
       end = new T.Vector3().copy(e.end);
     if (mine) {
@@ -628,7 +742,7 @@ function syncObjects(s: Snap) {
   if (s.device) {
     const device = show("device", s.device, () => {
       const o = new T.Group();
-      propAsset("portable_generator", quality < 2).then((m) =>
+      mountModel(propAsset("portable_generator", quality < 2), (m) =>
         o.add(fit(m.scene.clone(), 0.48, 0.33, 0.32)),
       );
       o.add(new T.PointLight(0xff3300, 1, 1.5));
@@ -680,18 +794,20 @@ export function spectator(s: Snap, p: Player) {
 }
 function drawGame(s: Snap, t: number, delta: number) {
   const cfg = get().cfg;
-  if (
-    mapId !== s.map ||
-    quality !== cfg.quality ||
-    shadowSetting !== cfg.shadows
-  )
-    newScene(s.map, cfg.quality, cfg.shadows);
-  if (scene!.userData.wind) scene!.userData.wind.value = t / 1000;
-  const sun = scene!.userData.sun as T.DirectionalLight;
-  sun.shadow.autoUpdate = false;
-  if (sun.castShadow && t - lastShadow > [0, 0, 160, 66, 32][cfg.quality]) {
-    sun.shadow.needsUpdate = true;
-    lastShadow = t;
+  if (!basic) {
+    if (
+      mapId !== s.map ||
+      quality !== cfg.quality ||
+      shadowSetting !== cfg.shadows
+    )
+      newScene(s.map, cfg.quality, cfg.shadows);
+    if (scene!.userData.wind) scene!.userData.wind.value = t / 1000;
+    const sun = scene!.userData.sun as T.DirectionalLight;
+    sun.shadow.autoUpdate = false;
+    if (sun.castShadow && t - lastShadow > [0, 0, 160, 66, 32][cfg.quality]) {
+      sun.shadow.needsUpdate = true;
+      lastShadow = t;
+    }
   }
   if (!pred) return;
   acc = Math.min(acc + delta, 0.12);
@@ -729,6 +845,12 @@ function drawGame(s: Snap, t: number, delta: number) {
     pAngle = first ? pitch : player.pitch;
   camera.rotation.set(pAngle, -yAngle, 0, "YXZ");
   camera.updateMatrixWorld();
+  if (basic) {
+    scope.hidden = !(zoom > 0.72 && id === "sniper" && player.hp);
+    basic.draw(s, player, camera, t - lastShot < 82, !scope.hidden);
+    return;
+  }
+  if (!renderer) return;
   sight.setFromProjectionMatrix(
     proj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
   );
@@ -903,7 +1025,7 @@ function frame(t: number) {
     set({
       fps,
       renderInfo:
-        tiers[cfg.quality].name +
+        (basic ? "Canvas" : tiers[cfg.quality].name) +
         " · " +
         width +
         " × " +
@@ -920,18 +1042,37 @@ function frame(t: number) {
   const [w, h] = budget(
     innerWidth,
     innerHeight,
-    devicePixelRatio,
-    cfg.quality,
-    s ? cfg.scale : 1,
+    basic ? 1 : devicePixelRatio,
+    basic ? 0 : cfg.quality,
+    basic
+      ? Math.min(1, 510 / Math.max(innerWidth, innerHeight))
+      : s
+        ? cfg.scale
+        : 1,
     s && cfg.adaptive ? resolution.factor : 1,
     maxTexture,
   );
   if (w !== width || h !== height) {
     width = w;
     height = h;
-    renderer.setSize(w, h, false);
+    if (renderer) renderer.setSize(w, h, false);
+    else {
+      canvas.width = w;
+      canvas.height = h;
+    }
     camera.aspect = vc.aspect = w / h;
     vc.updateProjectionMatrix();
+  }
+  if (!renderer) {
+    if (s) drawGame(s, t, delta);
+    else if (room) {
+      canvas.getContext("2d")?.clearRect(0, 0, width, height);
+      scope.hidden = true;
+      room = "";
+      pred = undefined;
+      prev = current = undefined;
+    }
+    return;
   }
   renderer.shadowMap.enabled = cfg.shadows && cfg.quality >= 2 && !!s;
   renderer.clear();
@@ -949,15 +1090,23 @@ function frame(t: number) {
   room = "";
   pred = undefined;
   current = prev = undefined;
-  hero.root.visible = !viewing;
-  showcase.visible = !!viewing;
-  hero.root.rotation.y = turn + Math.sin(t * 0.0005) * 0.045;
-  hero.update(delta, "rifle", me?.skin || "Графит");
+  if (!hero && get().loadProgress === 100) {
+    hero = new Operator(0, true);
+    menu.add(hero.root);
+  }
+  if (hero) {
+    hero.root.visible = !viewing;
+    showcase.visible = !!viewing;
+    hero.root.rotation.y = turn + Math.sin(t * 0.0005) * 0.045;
+    hero.update(delta, "rifle", me?.skin || "Графит");
+  }
   showcase.position.y = 1.08;
   showcase.rotation.set(0.11, turn + Math.sin(t * 0.0006) * 0.18, 0.08);
   camera.fov = 34;
   camera.far = 30;
   camera.position.set(-0.39 * camera.aspect, 1.18, 2.99);
+  if (innerWidth < 640 && innerHeight > innerWidth)
+    camera.position.set(-0.18 * camera.aspect, 1.11, 4.05);
   camera.rotation.set(0, 0, 0);
   camera.updateProjectionMatrix();
   renderer.render(menu, camera);

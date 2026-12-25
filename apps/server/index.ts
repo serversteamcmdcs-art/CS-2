@@ -1,3 +1,4 @@
+import { networkInterfaces } from "node:os";
 import { encodeSnapshot } from "../../packages/protocol/snapshot";
 import "dotenv/config";
 import fastify from "fastify";
@@ -435,11 +436,33 @@ setInterval(() => {
     }
   }
 }, 4);
+const lan = process.argv.includes("--lan");
 await app.listen({
   port: Number(process.env.PORT || 3000),
-  host: process.env.HOST || process.env.HOSTNAME || "0.0.0.0",
+  host: lan ? "0.0.0.0" : process.env.HOST || "127.0.0.1",
 });
 console.log("FRONTIER  http://localhost:" + (process.env.PORT || 3000));
+if (lan) {
+  const port = process.env.PORT || 3000;
+  let addresses: string[] = [];
+  try {
+    addresses = Object.values(networkInterfaces()).flatMap((entries) =>
+      (entries ?? [])
+        .filter((ip) => ip.family === "IPv4" && !ip.internal)
+        .map((ip) => ip.address),
+    );
+  } catch {
+    /* Some restricted hosts allow binding but hide interface information. */
+  }
+  if (!addresses.length)
+    console.log(
+      "FRONTIER · телефон  http://<IPv4 компьютера>:" +
+        port +
+        "  (Windows: ipconfig)",
+    );
+  for (const ip of addresses)
+    console.log("FRONTIER · телефон  http://" + ip + ":" + port);
+}
 const copy = () => backup().catch((e) => audit("backup " + e.message));
 copy();
 setInterval(copy, 3600000).unref();

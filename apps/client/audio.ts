@@ -16,7 +16,13 @@ class AudioBus {
   noise?: AudioBuffer;
   start() {
     if (!this.ctx) {
-      const ctx = (this.ctx = new AudioContext());
+      if (typeof AudioContext === "undefined") return;
+      try {
+        this.ctx = new AudioContext();
+      } catch {
+        return;
+      }
+      const ctx = this.ctx;
       const b = (this.noise = ctx.createBuffer(
         1,
         ctx.sampleRate,
@@ -25,13 +31,23 @@ class AudioBus {
       for (let j = 0; j < b.length; j++)
         b.getChannelData(0)[j] = Math.random() * 2 - 1;
       for (const [k, v] of Object.entries(samples))
-        fetch("/sounds/" + v + "_000.ogg")
-          .then((r) => r.arrayBuffer())
-          .then((buf) => ctx.decodeAudioData(buf))
+        Promise.resolve()
+          .then(async () => {
+            for (const ext of ["ogg", "wav"]) {
+              try {
+                const response = await fetch("/sounds/" + v + "_000." + ext);
+                if (response.ok)
+                  return await ctx.decodeAudioData(
+                    await response.arrayBuffer(),
+                  );
+              } catch {}
+            }
+            throw Error("audio unavailable");
+          })
           .then((b) => (this.bank[k] = b))
           .catch(() => {});
     }
-    void this.ctx.resume();
+    if (this.ctx.state !== "running") void this.ctx.resume().catch(() => {});
   }
   play(kind: string, volume: number, p?: Vec, me?: Player, map = 0, gun = "") {
     const ctx = this.ctx;

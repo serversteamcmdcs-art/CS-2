@@ -28,6 +28,7 @@ import { Admin } from "../admin";
 import { guns, skins } from "../../packages/game-config/weapons";
 import { arenas } from "../../packages/game-config/maps";
 import { startMatch, preview } from "./game";
+import { preload } from "./preload";
 import { audio } from "./audio";
 const modes = ["dm", "rank", "practice", "private"];
 const descriptions = [
@@ -199,13 +200,15 @@ function Account() {
   );
 }
 function Armory() {
+  const ready = use((v) => v.loadProgress === 100);
   const me = use((v) => v.me),
     [id, I] = useState("rifle"),
     [skin, C] = useState(me.skin);
   useEffect(() => {
+    if (!ready) return;
     preview(id, skin);
     return () => preview();
-  }, [id, skin]);
+  }, [id, skin, ready]);
   return (
     <>
       <h2>Арсенал</h2>
@@ -251,7 +254,16 @@ function Armory() {
   );
 }
 export function Lobby() {
-  const { me, connected, loading, invite } = use(),
+  const {
+      me,
+      connected,
+      loading,
+      invite,
+      touch,
+      loadProgress,
+      assetError,
+      software,
+    } = use(),
     [page, go] = useState(0),
     [mode, choose] = useState(0),
     [map, M] = useState(0),
@@ -474,25 +486,50 @@ export function Lobby() {
             )}
             <button
               className="primary launch"
-              disabled={!connected || loading}
+              disabled={!connected || loading || loadProgress !== 100}
               onClick={join}
             >
               <Play fill="currentColor" />
-              {loading
-                ? "Загрузка…"
-                : room
-                  ? "Подключиться"
-                  : priv
-                    ? "Создать комнату"
-                    : mode === 2
-                      ? "Начать тренировку"
-                      : "Начать игру"}
+              {loadProgress < 100
+                ? assetError
+                  ? "Загрузка прервана"
+                  : "Загрузка моделей · " + loadProgress + "%"
+                : loading
+                  ? "Загрузка…"
+                  : room
+                    ? "Подключиться"
+                    : priv
+                      ? "Создать комнату"
+                      : mode === 2
+                        ? "Начать тренировку"
+                        : "Начать игру"}
               <ChevronsRight />
             </button>
+            {assetError && (
+              <div className="row">
+                <button onClick={() => void preload()}>
+                  Повторить загрузку
+                </button>
+                <button onClick={() => (location.search = "graphics=basic")}>
+                  Упрощённая графика
+                </button>
+              </div>
+            )}
+            {loadProgress < 100 && !assetError && (
+              <progress
+                aria-label="Загрузка моделей"
+                max="100"
+                value={loadProgress}
+              />
+            )}
             <div className="match-hint">
-              {get().cfg.captureKeys
-                ? "Полный экран и захват клавиш · Esc — меню"
-                : "Esc — меню"}
+              {software
+                ? "Упрощённая графика · Canvas"
+                : touch
+                  ? "Движение слева · Обзор справа"
+                  : get().cfg.captureKeys
+                    ? "Полный экран и захват клавиш · Esc — меню"
+                    : "Esc — меню"}
             </div>
             {invite && (
               <button
@@ -506,7 +543,11 @@ export function Lobby() {
             )}
           </>
         ) : page === 1 ? (
-          <Armory />
+          me ? (
+            <Armory />
+          ) : (
+            <p>Подключение…</p>
+          )
         ) : page === 2 ? (
           <>
             <h2>Рейтинг</h2>
@@ -541,7 +582,7 @@ export function Lobby() {
           <Radio />
           {connected ? "Сервер доступен" : "Подключение…"}
         </span>
-        <span>FRONTIER &nbsp; / &nbsp; 0.2.2</span>
+        <span>FRONTIER &nbsp; / &nbsp; 0.3.0</span>
         <button onClick={() => go(4)}>
           Управление и настройки <ChevronRight />
         </button>

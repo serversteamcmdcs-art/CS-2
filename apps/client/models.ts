@@ -7,8 +7,27 @@ import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { guns, skins } from "../../packages/game-config/weapons";
 const loader = new GLTFLoader();
 const cache = new Map<string, Promise<GLTF>>();
+// Mount decoded models synchronously so the first frame already contains props and hands.
+const decoded = new WeakMap<Promise<GLTF>, GLTF>();
+export function mountModel(
+  pending: Promise<GLTF>,
+  attach: (model: GLTF) => void,
+) {
+  const model = decoded.get(pending);
+  if (model) attach(model);
+  else void pending.then(attach, () => {}); // The preload queue handles failures and retry.
+}
 export function asset(url: string) {
-  if (!cache.has(url)) cache.set(url, loader.loadAsync("/" + url));
+  if (!cache.has(url)) {
+    const pending = loader.loadAsync("/" + url);
+    cache.set(url, pending);
+    pending.then(
+      (model) => decoded.set(pending, model),
+      () => {
+        if (cache.get(url) === pending) cache.delete(url);
+      },
+    );
+  }
   return cache.get(url)!;
 }
 export function propAsset(n: string, lite: boolean) {
@@ -27,6 +46,33 @@ export function fit(o: T.Object3D, w: number, h: number, d: number) {
   return group;
 }
 let liteMode = true;
+export function modelQueue(q: number) {
+  const lite = q < 2;
+  const jobs = new Set([
+    "characters/swat.glb",
+    "arms/hands.glb",
+    "weapons/cookingKnife.glb",
+  ]);
+  for (const [id, g] of Object.entries(guns)) {
+    if (id === "knife" || id === "device") continue;
+    jobs.add("lite/" + g.file + ".glb");
+    if (!lite) jobs.add("weapons/" + g.file + ".gltf");
+  }
+  const props = [
+    "wooden_crate_01",
+    "Barrel_01",
+    "industrial_pastic_container",
+    "wooden_ladder",
+    "rollershutter_door",
+    "portable_generator",
+  ];
+  if (q >= 2) props.push("street_lamp_01");
+  if (q >= 3) props.push("security_light");
+  return [
+    ...Array.from(jobs, (url) => () => asset(url)),
+    ...props.map((n) => () => propAsset(n, lite)),
+  ];
+}
 export function compactModels(enabled: boolean) {
   liteMode = enabled;
 }
@@ -34,40 +80,43 @@ export function weapon(id: string, skin = "Графит", lod = false) {
   const group = new T.Group(),
     g = guns[id];
   if (id === "device") {
-    propAsset("portable_generator", liteMode).then((m) =>
+    mountModel(propAsset("portable_generator", liteMode), (m) =>
       group.add(fit(m.scene.clone(), 0.3, 0.19, 0.2)),
     );
     return group;
   }
-  asset(
-    (liteMode || lod) && id !== "knife"
-      ? "lite/" + g.file + ".glb"
-      : "weapons/" + g.file + (id === "knife" ? ".glb" : ".gltf"),
-  ).then((m) => {
-    const gun = m.scene.clone(),
-      low = lod && !!gun.getObjectByName("LOD");
-    gun.traverse((o: any) => {
-      if (!o.isMesh) return;
-      o.visible = low ? o.name === "LOD" : o.name !== "LOD";
-      if (g.slot < 3) {
-        o.material = o.material.clone();
-        o.material.color.set(skins[skin] || "#fff").multiplyScalar(1.7);
-        o.material.metalness *= 0.48;
-        o.material.roughness = Math.max(0.4, o.material.roughness);
-        o.material.userData.own = true;
+  mountModel(
+    asset(
+      (liteMode || lod) && id !== "knife"
+        ? "lite/" + g.file + ".glb"
+        : "weapons/" + g.file + (id === "knife" ? ".glb" : ".gltf"),
+    ),
+    (m) => {
+      const gun = m.scene.clone(),
+        low = lod && !!gun.getObjectByName("LOD");
+      gun.traverse((o: any) => {
+        if (!o.isMesh) return;
+        o.visible = low ? o.name === "LOD" : o.name !== "LOD";
+        if (g.slot < 3) {
+          o.material = o.material.clone();
+          o.material.color.set(skins[skin] || "#fff").multiplyScalar(1.7);
+          o.material.metalness *= 0.48;
+          o.material.roughness = Math.max(0.4, o.material.roughness);
+          o.material.userData.own = true;
+        }
+        o.castShadow = false;
+        o.userData.base = o.position.clone();
+        if (["Bolt", "Pump", "Magazine"].includes(o.name))
+          group.userData[o.name] = o;
+      });
+      if (id === "knife") {
+        gun.rotation.set(0, Math.PI / 2, Math.PI / 2, "YXZ");
+        gun.scale.setScalar(0.52);
       }
-      o.castShadow = false;
-      o.userData.base = o.position.clone();
-      if (["Bolt", "Pump", "Magazine"].includes(o.name))
-        group.userData[o.name] = o;
-    });
-    if (id === "knife") {
-      gun.rotation.set(0, Math.PI / 2, Math.PI / 2, "YXZ");
-      gun.scale.setScalar(0.52);
-    }
-    if (g.slot === 4) gun.scale.setScalar(1.7);
-    group.add(gun);
-  });
+      if (g.slot === 4) gun.scale.setScalar(1.7);
+      group.add(gun);
+    },
+  );
   return group;
 }
 export function disposeOwned(object: T.Object3D) {
@@ -140,7 +189,7 @@ export class Operator {
     public menu = false,
   ) {
     this.root.add(this.held);
-    asset("characters/swat.glb").then((m) => {
+    mountModel(asset("characters/swat.glb"), (m) => {
       const fig = clone(m.scene);
       fig.traverse((o: any) => {
         if (!o.isMesh) return;
@@ -288,7 +337,7 @@ const gloves = new T.MeshStandardMaterial({
 });
 export function hands(id: string) {
   const group = new T.Group();
-  asset("arms/hands.glb").then((m) => {
+  mountModel(asset("arms/hands.glb"), (m) => {
     const mesh = m.scene.getObjectByProperty(
       "isSkinnedMesh",
       true,

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { api, get, set, toast, use, defaults, type Settings } from "./state";
 import { tiers, preset } from "./quality";
+import { save, touchMode } from "./platform";
 import { Maximize } from "lucide-react";
 const sliders: Partial<
   Record<keyof Settings, [string, number, number, number]>
@@ -10,6 +11,7 @@ const sliders: Partial<
   scale: ["Масштаб рендера", 0.5, 1.25, 0.05],
   far: ["Дальность", 45, 160, 5],
   fps: ["Лимит FPS", 30, 240, 5],
+  touchSens: ["Чувствительность касания", 0.3, 2.5, 0.1],
   sens: ["Чувствительность", 0.1, 4, 0.1],
   fov: ["Угол обзора", 60, 105, 1],
   size: ["Размер прицела", 2, 14, 1],
@@ -36,6 +38,9 @@ const keys: Partial<Record<keyof Settings, string>> = {
   mic: "Микрофон",
 };
 export function Options() {
+  const mode = use((v) => v.inputMode),
+    soft = use((v) => v.software),
+    touch = use((v) => v.touch);
   const renderInfo = use((v) => v.renderInfo);
   const cfg = use((v) => v.cfg),
     [binds, tab] = useState(false),
@@ -49,7 +54,7 @@ export function Options() {
       ...(manual ? { autoQuality: false } : {}),
       ...patch,
     };
-    localStorage.settings = JSON.stringify(cfg);
+    save("settings", JSON.stringify(cfg));
     set({ cfg });
   }
   return (
@@ -60,9 +65,10 @@ export function Options() {
           Игра
         </button>
         <button onClick={() => tab(true)} className={binds ? "on" : ""}>
-          Клавиши
+          Управление
         </button>
         <button
+          disabled={!document.fullscreenEnabled}
           title="Полный экран"
           onClick={() =>
             document.fullscreenElement
@@ -73,50 +79,81 @@ export function Options() {
           <Maximize />
         </button>
       </div>
+      <label>
+        Устройство
+        <select
+          aria-label="Устройство"
+          value={mode}
+          onChange={(e) => {
+            const inputMode = e.target.value;
+            save("frontier.input", inputMode);
+            set({ inputMode, touch: touchMode(inputMode) });
+          }}
+        >
+          <option value="auto">Авто · {touch ? "Сенсор" : "Мышь"}</option>
+          <option value="touch">Сенсор</option>
+          <option value="mouse">Мышь</option>
+        </select>
+      </label>
+      {soft && (
+        <p>Упрощённая графика Canvas. WebGL 2 недоступен или отключён.</p>
+      )}
       {binds ? (
         <>
-          <label>
-            Полный экран и захват клавиш в матче
-            <input
-              type="checkbox"
-              checked={cfg.captureKeys}
-              onChange={(e) => update({ captureKeys: e.target.checked })}
-            />
-          </label>
-          <p>
-            Esc возвращает управление браузеру. Если браузер не даёт захватить
-            Ctrl+W, переназначьте приседание на C.
-          </p>
-          {Object.entries(keys).map(([k, label]) => (
-            <label key={k}>
-              {label}
-              <button
-                onClick={() => key(k)}
-                onKeyDown={(e) => {
-                  if (wait === k) {
-                    e.stopPropagation();
-                    e.preventDefault();
-                    update({ [k]: e.code });
-                    key("");
-                  }
-                }}
-              >
-                {wait === k
-                  ? "Нажмите клавишу"
-                  : String(cfg[k as keyof Settings])}
-              </button>
-            </label>
-          ))}
-          <p>
-            ЛКМ — огонь · ПКМ — прицел · 1–5 — слоты · Tab — счёт · Enter — чат
-            · Esc — меню
-          </p>
+          {touch ? (
+            <p>
+              Левый джойстик отвечает за движение. Проведите справа, чтобы
+              осмотреться. Удерживайте огонь и двигайте палец для стрельбы с
+              наведением. Прицел и приседание переключаются касанием.
+              Удерживайте ладонь для взаимодействия.
+            </p>
+          ) : (
+            <>
+              <label>
+                Полный экран и захват клавиш в матче
+                <input
+                  type="checkbox"
+                  checked={cfg.captureKeys}
+                  onChange={(e) => update({ captureKeys: e.target.checked })}
+                />
+              </label>
+              <p>
+                Esc возвращает управление браузеру. Если браузер не даёт
+                захватить Ctrl+W, переназначьте приседание на C.
+              </p>
+              {Object.entries(keys).map(([k, label]) => (
+                <label key={k}>
+                  {label}
+                  <button
+                    onClick={() => key(k)}
+                    onKeyDown={(e) => {
+                      if (wait === k) {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        update({ [k]: e.code });
+                        key("");
+                      }
+                    }}
+                  >
+                    {wait === k
+                      ? "Нажмите клавишу"
+                      : String(cfg[k as keyof Settings])}
+                  </button>
+                </label>
+              ))}
+              <p>
+                ЛКМ — огонь · ПКМ — прицел · 1–5 — слоты · Tab — счёт · Enter —
+                чат · Esc — меню
+              </p>
+            </>
+          )}
         </>
       ) : (
         <>
           <label>
             Графика
             <select
+              disabled={soft}
               value={cfg.autoQuality ? -1 : cfg.quality}
               onChange={(e) => {
                 const n = +e.target.value;

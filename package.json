@@ -1,12 +1,13 @@
 {
  "name": "frontier-fps",
- "version": "0.2.2",
+ "version": "0.3.0",
  "private": true,
  "type": "module",
  "engines": {
   "node": ">=22.13"
  },
  "scripts": {
+  "dev:lan": "node --import tsx apps/server/index.ts --lan",
   "dev": "node --import tsx apps/server/index.ts",
   "check": "tsc --noEmit",
   "build": "npm run check && vite build && esbuild apps/server/index.ts --bundle --platform=node --packages=external --format=esm --outfile=dist/server.mjs",
