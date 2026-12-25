@@ -438,8 +438,8 @@ setInterval(() => {
 }, 4);
 const lan = process.argv.includes("--lan");
 await app.listen({
-  port: Number(process.env.PORT || 3000),
-  host: lan ? "0.0.0.0" : process.env.HOST || "127.0.0.1",
+    port: Number(process.env.PORT || 3000),
+    host: "0.0.0.0"
 });
 console.log("FRONTIER  http://localhost:" + (process.env.PORT || 3000));
 if (lan) {
